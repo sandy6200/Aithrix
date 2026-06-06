@@ -76,3 +76,29 @@ export const logout = async (req, res) => {
     res.status(500).json({ message: `logout error ${error}` });
   }
 };
+
+export const googleLogin = async (req, res) => {
+  try {
+    const { name, email } = req.body;
+
+    const user = await User.findOne({ email });
+
+    if (!user) {
+      await User.create({ name, email });
+    }
+
+    const token = await genToken(user._id);
+    res.cookie("token", token, {
+      httpOnly: true,
+      secure: false,
+      sameSite: "Strict",
+      maxAge: 7 * 24 * 60 * 60 * 1000,
+    });
+
+    res.status(201).json({ message: "user login successfully" });
+    console.log(user);
+  } catch (error) {
+    console.log("google login error");
+    res.status(500).json({ message: `google login error ${error}` });
+  }
+};

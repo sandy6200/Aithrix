@@ -5,6 +5,8 @@ import Logo from "../assets/images/primarylogo.png";
 import { useContext } from "react";
 import { authDataContext } from "../context/AuthCotext";
 import axios from "axios";
+import { signInWithPopup } from "firebase/auth";
+import { auth, provider } from "../../utils/Firebase";
 
 function Login() {
   const [showPassword, setShowPassword] = useState(false);
@@ -27,6 +29,35 @@ function Login() {
       );
       console.log(result.data);
     } catch (error) {}
+  };
+
+  const handleGoogleLogin = async () => {
+    try {
+      const result = await signInWithPopup(auth, provider);
+
+      console.log("Google User:", result.user);
+
+      let user = result.user;
+      let name = user.displayName;
+      let email = user.email;
+
+      const response = await axios.post(
+        serverUrl + "/api/auth/googlelogin",
+        {
+          name,
+          email,
+        },
+        {
+          withCredentials: true,
+        },
+      );
+
+      console.log(response.data);
+    } catch (error) {
+      console.log("Code:", error.code);
+      console.log("Message:", error.message);
+      console.log(error);
+    }
   };
 
   return (
@@ -63,6 +94,7 @@ function Login() {
           <button
             type="button"
             className="btn btn-outline-danger w-100 py-2 mb-3"
+            onClick={handleGoogleLogin}
           >
             Continue with Google
           </button>

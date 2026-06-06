@@ -3,7 +3,9 @@ import { Link } from "react-router-dom";
 import { FaEye, FaEyeSlash } from "react-icons/fa";
 import Logo from "../assets/images/primarylogo.png";
 import { authDataContext } from "../context/AuthCotext";
-import axios from "axios"
+import axios from "axios";
+import { signInWithPopup } from "firebase/auth";
+import { auth, provider } from "../../utils/Firebase";
 
 function Register() {
   const [showPassword, setShowPassword] = useState(false);
@@ -30,6 +32,34 @@ function Register() {
     }
   };
 
+  const handleGoogleSignup = async () => {
+    try {
+      const result = await signInWithPopup(auth, provider);
+
+      console.log("Google User:", result.user);
+
+      let user = result.user;
+      let name = user.displayName;
+      let email = user.email;
+
+      const response = await axios.post(
+        serverUrl + "/api/auth/googlelogin",
+        {
+          name,
+          email,
+        },
+        {
+          withCredentials: true,
+        },
+      );
+
+      console.log(response.data);
+    } catch (error) {
+      console.log("Code:", error.code);
+      console.log("Message:", error.message);
+      console.log(error);
+    }
+  };
   return (
     <>
       <nav className="navbar navbar-light bg-white shadow-sm px-4">
@@ -66,6 +96,7 @@ function Register() {
           <button
             type="button"
             className="btn btn-outline-danger w-100 py-2 mb-3"
+            onClick={handleGoogleSignup}
           >
             Continue with Google
           </button>
