@@ -2,10 +2,12 @@ import React, { useContext, useState } from "react";
 import { Link } from "react-router-dom";
 import { FaEye, FaEyeSlash } from "react-icons/fa";
 import Logo from "../assets/images/primarylogo.png";
-import { authDataContext } from "../context/AuthCotext";
+import { authDataContext } from "../context/AuthContext";
 import axios from "axios";
 import { signInWithPopup } from "firebase/auth";
 import { auth, provider } from "../../utils/Firebase";
+import { useNavigate } from "react-router-dom";
+import { userDataContext } from "../context/UserContext";
 
 function Register() {
   const [showPassword, setShowPassword] = useState(false);
@@ -13,6 +15,10 @@ function Register() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+
+  const { userData, getCurrentUser } = useContext(userDataContext);
+
+  const navigate = useNavigate();
 
   const handleSignup = async (e) => {
     e.preventDefault();
@@ -26,6 +32,8 @@ function Register() {
         },
         { withCredentials: true },
       );
+      navigate("/");
+
       console.log(result.data);
     } catch (error) {
       console.log(error);
@@ -52,6 +60,8 @@ function Register() {
           withCredentials: true,
         },
       );
+      getCurrentUser();
+      navigate("/");
 
       console.log(response.data);
     } catch (error) {

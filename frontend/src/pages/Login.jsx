@@ -3,17 +3,22 @@ import { Link } from "react-router-dom";
 import { FaEye, FaEyeSlash } from "react-icons/fa";
 import Logo from "../assets/images/primarylogo.png";
 import { useContext } from "react";
-import { authDataContext } from "../context/AuthCotext";
+import { authDataContext } from "../context/AuthContext";
 import axios from "axios";
 import { signInWithPopup } from "firebase/auth";
-import { auth, provider } from "../../utils/Firebase";
+import { auth, provider } from "../../utils/Firebase.js";
+import { useNavigate } from "react-router-dom";
+import { userDataContext } from "../context/UserContext";
 
 function Login() {
   const [showPassword, setShowPassword] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
+  const { getCurrentUser } = useContext(userDataContext);
   const { serverUrl } = useContext(authDataContext);
+
+  const navigate = useNavigate();
 
   const handleLogin = async (e) => {
     e.preventDefault();
@@ -27,6 +32,8 @@ function Login() {
         },
         { withCredentials: true },
       );
+      getCurrentUser();
+      navigate("/");
       console.log(result.data);
     } catch (error) {}
   };
@@ -51,6 +58,7 @@ function Login() {
           withCredentials: true,
         },
       );
+      navigate("/");
 
       console.log(response.data);
     } catch (error) {
